@@ -2,8 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import YAML from 'yaml';
 
-const VALID_MODES = ['autopilot', 'governed'];
-const VALID_TYPES = [
+export const VALID_MODES = ['autopilot', 'governed'];
+export const VALID_TYPES = [
   'analysis',
   'feature',
   'bug-fix',
@@ -17,8 +17,8 @@ const VALID_TYPES = [
   'security',
   'release'
 ];
-const VALID_PRIORITIES = ['critical', 'high', 'medium', 'low'];
-const VALID_STATUSES = [
+export const VALID_PRIORITIES = ['critical', 'high', 'medium', 'low'];
+export const VALID_STATUSES = [
   'pending',
   'analyzing',
   'awaiting_confirmation',

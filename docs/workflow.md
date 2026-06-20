@@ -77,3 +77,13 @@ If `validation_required` is `true`, the agent sets status to `validating` and ru
 - **On Success:** The agent runs `npm run queue:complete -- <task_id> "Details"` to append task metadata to `.agent/queue/completed.yaml`, update task status in `queue.yaml` to `completed`, and increment `current_index`.
 - **On Failure:** The agent runs `npm run queue:fail -- <task_id> "Details"` to append failure logs to `.agent/queue/failed.yaml`, mark the task `failed` in `queue.yaml`, and stop.
 
+---
+
+## Queue Monitoring & History
+
+To track progress and view task results, developers and agents can run the following visibility commands:
+
+- **Check Active Checklist (`npm run queue:list`):**
+  Prints the active task checklist, current index, execution mode, completion percentage, and alerts you if any pending task is currently `Blocked` by incomplete dependencies.
+- **Inspect Historical Worklog (`npm run queue:history`):**
+  Reads the logs in `completed.yaml` and `failed.yaml` to summarize completed tasks (with notes and timestamps) and failed tasks (with error reasons and recovery steps).

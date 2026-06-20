@@ -1,6 +1,6 @@
 {
   "name": "missionqueue",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dual-mode AI development queue framework for governed and automatic web app workflows.",
   "type": "module",
   "license": "MIT",
@@ -32,7 +32,12 @@
     "queue:next": "node scripts/next-task.mjs",
     "queue:complete": "node scripts/complete-task.mjs",
     "queue:fail": "node scripts/fail-task.mjs",
-    "queue:reset": "node scripts/reset-task.mjs"
+    "queue:reset": "node scripts/reset-task.mjs",
+    "queue:init": "node scripts/init-queue.mjs",
+    "queue:add": "node scripts/add-task.mjs",
+    "queue:list": "node scripts/list-tasks.mjs",
+    "queue:doctor": "node scripts/doctor.mjs",
+    "queue:history": "node scripts/history.mjs"
   },
   "dependencies": {
     "yaml": "^2.3.4"

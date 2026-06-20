@@ -29,7 +29,13 @@ cd antigravity-project
 git init
 ```
 
-Copy the `MissionQueue` directories (`.agent/`, `.context/`, `.github/`, `scripts/`, `examples/`, `docs/`, `prompts/`, `package.json`, `package-lock.json`, etc., totaling 72 files) into this project workspace.
+Copy the `MissionQueue` directories (`.agent/`, `.context/`, `.github/`, `scripts/`, `examples/`, `docs/`, `prompts/`, `package.json`, `package-lock.json`, etc., totaling 77 files) into your project workspace.
+
+### Alternative: Automated Initialization
+If you are integrating MissionQueue into an existing project, install the package and run the built-in initializer script to safely scaffold the required folders and default configurations without overwriting any of your existing files:
+```bash
+npm run queue:init
+```
 
 ---
 

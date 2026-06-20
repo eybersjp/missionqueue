@@ -13,19 +13,21 @@ This document outlines the planned improvements and future version goals for the
 
 ---
 
-## 📅 Version 1.1 (Next Release)
-- **Continuous Integration (CI):** Launch GitHub Actions checks on every commit.
-- **Stronger Schema Audits:** Add automated checks for cyclic dependencies and invalid status structures.
-- **Task History Logs:** Extend completed task logging to include more descriptive code delta logs.
-- **Example project integrations:** Provide starter project files for Vite, Next.js, and Express.
+## 📅 Version 1.1 (Current Release - CLI Usability Upgrade)
+- **Queue Initialization:** Scaffolding command (`npm run queue:init`) to set up folder structures.
+- **Dynamic Task Addition:** CLI task appender (`npm run queue:add`) with argument validation.
+- **Queue Visibility:** Orderly list viewer (`npm run queue:list`) with status and blockers.
+- **Health Diagnostics:** Thorough doctor checks (`npm run queue:doctor`) for repository hygiene.
+- **Task History Logs:** History viewer (`npm run queue:history`) for completed and failed logs.
+- **Continuous Integration (CI):** Fully functional GitHub Actions validation pipeline.
 
 ---
 
-## 📅 Version 1.2 (CLI Improvements)
-- **Interactive CLI:** A CLI tool (`npx missionqueue`) to initialize queues directly.
-- **Initialization Command:** `missionqueue init` to scaffold the `.agent/` folder structure.
-- **Improved Log Formatting:** Colorized terminal logs and detailed progress bars.
-- **Richer Task Summaries:** Automatically parse file deltas using git diff.
+## 📅 Version 1.2 (Integrations & Schema Hardening)
+- **Vite/Next.js/Express Integrations:** Starter templates and project-specific examples.
+- **Stronger Schema Audits:** Auto-detect cyclic dependencies and invalid task overrides.
+- **Interactive CLI wrapper:** Standard `npx missionqueue` script interface.
+- **Git Diff Parsing:** Auto-extract files changed for completed task log items.
 
 ---
 

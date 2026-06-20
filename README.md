@@ -48,7 +48,7 @@ AI coding assistants are extremely powerful but often lack context about archite
 
 ---
 
-## Folder Structure (72 Files)
+## Folder Structure (77 Files)
 
 ```text
 ./
@@ -119,8 +119,13 @@ AI coding assistants are extremely powerful but often lack context about archite
 ├── scripts/
 │   ├── lib/
 │   │   └── queue-utils.mjs        # Shared queue utility library
+│   ├── add-task.mjs              # Script to dynamically add tasks to queue
 │   ├── complete-task.mjs          # Script to complete tasks
+│   ├── doctor.mjs                 # Script to diagnose repository setup
 │   ├── fail-task.mjs              # Script to fail tasks
+│   ├── history.mjs                # Script to view completion/failure history
+│   ├── init-queue.mjs             # Script to initialize queue folders/configs
+│   ├── list-tasks.mjs             # Script to list task checklist details
 │   ├── next-task.mjs              # Script to check the next runnable task
 │   ├── reset-task.mjs             # Script to reset tasks to pending
 │   ├── validate-all-yaml.mjs      # Script to validate syntax of all YAML files
@@ -205,6 +210,11 @@ npm run queue:next
 | **Complete Task** | `npm run queue:complete -- <task_id> "<note>"` | Marks task `<task_id>` as complete with a completion note. |
 | **Fail Task** | `npm run queue:fail -- <task_id> "<reason>"` | Marks task `<task_id>` as failed with a failure reason. |
 | **Reset Task** | `npm run queue:reset -- <task_id>` | Resets a task's status back to `pending`. |
+| **Initialize Queue** | `npm run queue:init` | Safely scaffolds queue folders and copies starter configs if missing. |
+| **Add Task** | `npm run queue:add -- --title "<title>" --type "<type>" --priority "<priority>" --prompt "<prompt>"` | Appends a new task to the queue with dynamic argument validation. |
+| **List Tasks** | `npm run queue:list` | Displays the active task checklist, progress metrics, and dependency blockers. |
+| **Doctor Check** | `npm run queue:doctor` | Performs a comprehensive repository health check and private reference audit. |
+| **View History** | `npm run queue:history` | Displays completed and failed task histories with timestamps and metadata. |
 
 ---
 

@@ -132,3 +132,23 @@ Resets a task status back to `pending` and adjusts the active index backward if 
 npm run queue:reset -- <task_id>
 ```
 *Note: A warning is output if the task has existing log entries in completed.yaml or failed.yaml.*
+
+### 6. Add Task Dynamically
+Appends a new task to `queue.yaml` with automatic validation of all parameters:
+```bash
+npm run queue:add -- --title "<title>" --type "<type>" --priority "<priority>" --prompt "<prompt>" [--mode-override "<mode>"] [--depends-on "<comma_separated_ids>"]
+```
+
+#### Arguments
+- `--title`: Text name of the task (Required).
+- `--type`: Category type (must be one of: `analysis`, `feature`, `bug-fix`, `documentation`, `refactor`, `test`, `database`, `api`, `ui`, `setup`, `security`, `release`) (Required).
+- `--priority`: Task urgency (must be one of: `critical`, `high`, `medium`, `low`) (Required).
+- `--prompt`: The detailed instructions for the coding agent (Required).
+- `--mode-override`: Execution override (optional, can be `governed` or `autopilot`).
+- `--depends-on`: Comma-separated list of existing task IDs that this task depends on (optional).
+
+#### Example
+```bash
+npm run queue:add -- --title "Implement login page" --type feature --priority high --prompt "Create login page with auth styles." --depends-on "001,002"
+```
+The script will auto-generate the next sequential ID, validate that dependencies exist, format the YAML config correctly, and run a final schema validation before saving.

@@ -44,3 +44,19 @@ If you run `npm run queue:reset` on a task that was previously completed or fail
 ⚠️  WARNING: Task "001" was previously logged in completed.yaml. The log entry was NOT automatically removed.
 ```
 This is expected behavior. The script preserves historical records. You can manually edit `.agent/queue/completed.yaml` or `.agent/queue/failed.yaml` if you want to clean up historical logs.
+
+---
+
+## 5. Running Diagnostics (System Doctor)
+If you encounter unusual behavior, missing folders, or are setting up MissionQueue in a new repository, run the built-in system doctor:
+```bash
+npm run queue:doctor
+```
+The doctor check runs a complete diagnostic check of your workspace:
+- Verifies that all required folders (`.agent/queue`, `.agent/workflows`, `.context`, `prompts`, `scripts`) are present.
+- Checks that your `package.json` contains all standard MissionQueue script commands and valid metadata.
+- Validates the active `.agent/queue/queue.yaml` configuration syntax and schema.
+- Scans your `.gitignore` to ensure dependencies and environment files are correctly ignored.
+- Performs an audit scan of files for local absolute paths or private environment references.
+
+If any check returns a `[FAIL]`, correct the reported failure (e.g. create missing folders or fix schema syntax errors) and run the doctor again until it outputs `MISSIONQUEUE SYSTEM IS HEALTHY AND READY`.
