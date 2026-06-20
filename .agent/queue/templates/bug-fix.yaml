@@ -1,0 +1,67 @@
+version: 1
+active_mode: governed
+current_index: 0
+
+global_rules:
+  stop_on_failure: true
+  require_validation_after_each_task: true
+  prevent_secret_exposure: true
+  prevent_destructive_actions: true
+  prevent_outside_repo_changes: true
+  preserve_existing_architecture: true
+
+modes:
+  autopilot:
+    description: "Fully automatic coding mode."
+    require_confirmation_before_code: false
+    require_confirmation_before_destructive_actions: true
+    require_confirmation_before_auth_changes: true
+    require_confirmation_before_database_destructive_changes: true
+    require_confirmation_before_dependency_install: true
+    continue_after_successful_validation: true
+    stop_on_validation_failure: true
+  governed:
+    description: "Approval-gated mode."
+    require_confirmation_before_code: true
+    require_confirmation_before_database_changes: true
+    require_confirmation_before_auth_changes: true
+    require_confirmation_before_dependency_install: true
+    continue_after_successful_validation: false
+    stop_on_validation_failure: true
+
+tasks:
+  - id: "001"
+    title: "Reproduce Bug and Write Test"
+    type: "test"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: true
+    human_confirmation_required: true
+    prompt: |
+      Write a failing regression test case that reproduces the reported issue (e.g. invalid date formatting on user input). Confirm that the test suite fails.
+
+  - id: "002"
+    title: "Implement Bug Fix"
+    type: "bug-fix"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["001"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: |
+      Locate the validation logic causing the date bug. Implement a fix so that the input is correctly parsed. Verify that the regression test now passes.
+
+  - id: "003"
+    title: "Lint and Validate All Code"
+    type: "test"
+    priority: "medium"
+    status: "pending"
+    mode_override: autopilot
+    depends_on: ["002"]
+    validation_required: true
+    human_confirmation_required: false
+    prompt: |
+      Run the full repository test suite, lint commands, and type-checks to verify no regressions were introduced.

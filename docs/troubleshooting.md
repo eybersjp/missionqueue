@@ -1,0 +1,46 @@
+# Troubleshooting Guide
+
+This document contains solutions for common issues encountered while using the MissionQueue framework.
+
+---
+
+## 1. Issue: `queue.yaml` is Invalid
+If `npm run validate:queue` reports compilation or schema errors:
+1. **Locate the error output:** Read the terminal log carefully. The validator script lists the specific task index or attribute that failed validation.
+2. **Verify YAML indentation:** Ensure you are using spaces (not tabs) for indenting properties in `queue.yaml`.
+3. **Check field types:** Verify that properties like `validation_required` or `human_confirmation_required` are actual booleans (`true` or `false`), and that `depends_on` is formatted as an array list of string IDs.
+4. **Compare against Schema:** Check your configuration against `.agent/queue/schema/queue.schema.json`.
+
+---
+
+## 2. Issue: Validation Fails during Task Execution
+If the agent reports that a validation command (e.g. test runner or compiler check) failed:
+1. **Read the logs:** Look at the failure summary appended to `.agent/queue/failed.yaml`.
+2. **Fix local issues:** Resolve syntax errors, missing variables, or breaking changes in the source code files.
+3. **Do not remove tests:** Never delete or disable verification tests to get a build to pass. Update the source logic instead.
+4. **Reset task status:** Once resolved, run the reset command:
+   ```bash
+   npm run queue:reset -- <task_id>
+   ```
+5. **Restart Runner:** Prompt the agent to resume execution.
+
+---
+
+## 3. Issue: Task Gets Stuck in `implementing` or `validating`
+If the agent crashes, loses connection, or gets stuck:
+1. **Inspect Git status:** Run `git status` in the terminal to see which files were modified.
+2. **Restore states:** If files are corrupted, revert changes using `git restore <file-path>`.
+3. **Reset Task:** Run the reset command to mark the task status back to `pending`:
+   ```bash
+   npm run queue:reset -- <task_id>
+   ```
+4. **Re-run:** Trigger the queue again.
+
+---
+
+## 4. Resetting Previously Logged Tasks
+If you run `npm run queue:reset` on a task that was previously completed or failed, you will see a warning:
+```text
+⚠️  WARNING: Task "001" was previously logged in completed.yaml. The log entry was NOT automatically removed.
+```
+This is expected behavior. The script preserves historical records. You can manually edit `.agent/queue/completed.yaml` or `.agent/queue/failed.yaml` if you want to clean up historical logs.

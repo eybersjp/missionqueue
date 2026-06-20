@@ -1,0 +1,55 @@
+version: 1
+active_mode: governed
+current_index: 0
+
+global_rules:
+  stop_on_failure: true
+  require_validation_after_each_task: true
+  prevent_secret_exposure: true
+  prevent_destructive_actions: true
+  prevent_outside_repo_changes: true
+  preserve_existing_architecture: true
+
+modes:
+  autopilot:
+    description: "Fully automatic coding mode."
+    require_confirmation_before_code: false
+    require_confirmation_before_destructive_actions: true
+    require_confirmation_before_auth_changes: true
+    require_confirmation_before_database_destructive_changes: true
+    require_confirmation_before_dependency_install: true
+    continue_after_successful_validation: true
+    stop_on_validation_failure: true
+  governed:
+    description: "Approval-gated mode."
+    require_confirmation_before_code: true
+    require_confirmation_before_database_changes: true
+    require_confirmation_before_auth_changes: true
+    require_confirmation_before_dependency_install: true
+    continue_after_successful_validation: false
+    stop_on_validation_failure: true
+
+tasks:
+  - id: "001"
+    title: "Inspect Code Comments"
+    type: "analysis"
+    priority: "low"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: |
+      Locate undocumented utilities or services lacking API comments.
+
+  - id: "002"
+    title: "Generate API Markdown Documentation"
+    type: "documentation"
+    priority: "medium"
+    status: "pending"
+    mode_override: autopilot
+    depends_on: ["001"]
+    validation_required: false
+    human_confirmation_required: false
+    prompt: |
+      Generate a comprehensive API documentation file at docs/api-specification.md detailing class definitions and exports.

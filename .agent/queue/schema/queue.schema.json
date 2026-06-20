@@ -1,0 +1,161 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MissionQueue",
+  "description": "Schema for the dual-mode Mission Queue configuration file.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "active_mode": {
+      "type": "string",
+      "enum": ["autopilot", "governed"]
+    },
+    "current_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "global_rules": {
+      "type": "object",
+      "properties": {
+        "stop_on_failure": { "type": "boolean" },
+        "require_validation_after_each_task": { "type": "boolean" },
+        "prevent_secret_exposure": { "type": "boolean" },
+        "prevent_destructive_actions": { "type": "boolean" },
+        "prevent_outside_repo_changes": { "type": "boolean" },
+        "preserve_existing_architecture": { "type": "boolean" }
+      },
+      "required": [
+        "stop_on_failure",
+        "require_validation_after_each_task",
+        "prevent_secret_exposure",
+        "prevent_destructive_actions",
+        "prevent_outside_repo_changes",
+        "preserve_existing_architecture"
+      ]
+    },
+    "modes": {
+      "type": "object",
+      "properties": {
+        "autopilot": {
+          "type": "object",
+          "properties": {
+            "description": { "type": "string" },
+            "require_confirmation_before_code": { "type": "boolean" },
+            "require_confirmation_before_destructive_actions": { "type": "boolean" },
+            "require_confirmation_before_auth_changes": { "type": "boolean" },
+            "require_confirmation_before_database_destructive_changes": { "type": "boolean" },
+            "require_confirmation_before_dependency_install": { "type": "boolean" },
+            "continue_after_successful_validation": { "type": "boolean" },
+            "stop_on_validation_failure": { "type": "boolean" }
+          },
+          "required": [
+            "description",
+            "require_confirmation_before_code",
+            "require_confirmation_before_destructive_actions",
+            "require_confirmation_before_auth_changes",
+            "require_confirmation_before_database_destructive_changes",
+            "require_confirmation_before_dependency_install",
+            "continue_after_successful_validation",
+            "stop_on_validation_failure"
+          ]
+        },
+        "governed": {
+          "type": "object",
+          "properties": {
+            "description": { "type": "string" },
+            "require_confirmation_before_code": { "type": "boolean" },
+            "require_confirmation_before_database_changes": { "type": "boolean" },
+            "require_confirmation_before_auth_changes": { "type": "boolean" },
+            "require_confirmation_before_dependency_install": { "type": "boolean" },
+            "continue_after_successful_validation": { "type": "boolean" },
+            "stop_on_validation_failure": { "type": "boolean" }
+          },
+          "required": [
+            "description",
+            "require_confirmation_before_code",
+            "require_confirmation_before_database_changes",
+            "require_confirmation_before_auth_changes",
+            "require_confirmation_before_dependency_install",
+            "continue_after_successful_validation",
+            "stop_on_validation_failure"
+          ]
+        }
+      },
+      "required": ["autopilot", "governed"]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "title": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "analysis",
+              "feature",
+              "bug-fix",
+              "documentation",
+              "refactor",
+              "test",
+              "database",
+              "api",
+              "ui",
+              "setup",
+              "security",
+              "release"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "analyzing",
+              "awaiting_confirmation",
+              "implementing",
+              "validating",
+              "completed",
+              "failed",
+              "skipped",
+              "blocked"
+            ]
+          },
+          "mode_override": {
+            "type": ["string", "null"],
+            "enum": ["autopilot", "governed", null]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "validation_required": { "type": "boolean" },
+          "human_confirmation_required": { "type": "boolean" },
+          "prompt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "priority",
+          "status",
+          "mode_override",
+          "depends_on",
+          "validation_required",
+          "human_confirmation_required",
+          "prompt"
+        ]
+      }
+    }
+  },
+  "required": ["version", "active_mode", "current_index", "global_rules", "modes", "tasks"]
+}

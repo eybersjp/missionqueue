@@ -1,0 +1,40 @@
+{
+  "name": "missionqueue",
+  "version": "1.0.0",
+  "description": "Dual-mode AI development queue framework for governed and automatic web app workflows.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "ai",
+    "agent",
+    "coding-agent",
+    "workflow",
+    "queue",
+    "web-development",
+    "automation",
+    "developer-tools",
+    "antigravity",
+    "open-source"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eybersjp/missionqueue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/eybersjp/missionqueue/issues"
+  },
+  "homepage": "https://github.com/eybersjp/missionqueue#readme",
+  "scripts": {
+    "validate:queue": "node scripts/validate-queue.mjs",
+    "validate:yaml": "node scripts/validate-all-yaml.mjs",
+    "validate:examples": "node scripts/validate-examples.mjs",
+    "validate": "npm run validate:yaml && npm run validate:queue && npm run validate:examples",
+    "queue:next": "node scripts/next-task.mjs",
+    "queue:complete": "node scripts/complete-task.mjs",
+    "queue:fail": "node scripts/fail-task.mjs",
+    "queue:reset": "node scripts/reset-task.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.3.4"
+  }
+}

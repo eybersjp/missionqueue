@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-06-20
+
+### Added
+
+* Dual-mode Mission Queue system supporting Autopilot and Governed modes.
+* Governed Mode for step-by-step confirmation and safety-gating before writing code.
+* Autopilot Mode for automated code edits with built-in safety halts on high-risk actions.
+* Queue validation scripts for verifying queue configurations against the schema.
+* YAML validation scripts to verify all configuration files are syntactically correct.
+* Example queue validation script to verify example configurations against schema standards.
+* Queue state CLI scripts (`queue:next`, `queue:complete`, `queue:fail`, `queue:reset`).
+* Antigravity-style agent workflow steps and contracts.
+* Prompt library templates (`governed-task-runner`, `autopilot-task-runner`, `queue-maintainer`, `repository-inspector`, `validation-fixer`).
+* Open-source governance files (`LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.gitignore`).
+* Starter queue templates (SaaS MVP, bug fix, UI redesign, API integration, database change, test hardening, refactoring, documentation).
+* Example queues (bug-fix, documentation, and Next.js SaaS setups).

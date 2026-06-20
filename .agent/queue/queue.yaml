@@ -1,0 +1,101 @@
+version: 1
+active_mode: governed
+current_index: 0
+global_rules:
+  stop_on_failure: true
+  require_validation_after_each_task: true
+  prevent_secret_exposure: true
+  prevent_destructive_actions: true
+  prevent_outside_repo_changes: true
+  preserve_existing_architecture: true
+modes:
+  autopilot:
+    description: Fully automatic coding mode. Implements queued prompts without
+      routine confirmation.
+    require_confirmation_before_code: false
+    require_confirmation_before_destructive_actions: true
+    require_confirmation_before_auth_changes: true
+    require_confirmation_before_database_destructive_changes: true
+    require_confirmation_before_dependency_install: true
+    continue_after_successful_validation: true
+    stop_on_validation_failure: true
+  governed:
+    description: Approval-gated mode. Writes code only after user confirmation.
+    require_confirmation_before_code: true
+    require_confirmation_before_database_changes: true
+    require_confirmation_before_auth_changes: true
+    require_confirmation_before_dependency_install: true
+    continue_after_successful_validation: false
+    stop_on_validation_failure: true
+tasks:
+  - id: "001"
+    title: Inspect repository
+    type: analysis
+    priority: high
+    status: pending
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: >
+      Analyze the current repository structure.
+
+      Detect the tech stack, routing pattern, component structure, database
+      pattern, API pattern, auth pattern, styling system, and test setup.
+
+      Do not write application code.
+  - id: "002"
+    title: Detect tech stack
+    type: analysis
+    priority: high
+    status: pending
+    mode_override: null
+    depends_on:
+      - "001"
+    validation_required: false
+    human_confirmation_required: true
+    prompt: >
+      Check for lockfiles (package-lock.json, pnpm-lock.yaml, yarn.lock,
+      bun.lockb, requirements.txt, pyproject.toml) and project configuration
+      files to accurately document development dependencies and build commands.
+  - id: "003"
+    title: Confirm architecture rules
+    type: setup
+    priority: high
+    status: pending
+    mode_override: null
+    depends_on:
+      - "002"
+    validation_required: false
+    human_confirmation_required: true
+    prompt: >
+      Compare discovered files against framework-wide architecture constraints.
+      Create a baseline .agent/architecture.md if needed. Do not make code
+      edits.
+  - id: "004"
+    title: Create or update documentation
+    type: documentation
+    priority: medium
+    status: pending
+    mode_override: null
+    depends_on:
+      - "003"
+    validation_required: false
+    human_confirmation_required: true
+    prompt: >
+      Verify that README.md and the docs/ directory contain clear user-friendly
+      workflow and troubleshooting documents. Update any missing setup guides.
+  - id: "005"
+    title: Validate queue configuration
+    type: test
+    priority: medium
+    status: pending
+    mode_override: null
+    depends_on:
+      - "004"
+    validation_required: true
+    human_confirmation_required: true
+    prompt: >
+      Run the validation script `npm run validate:queue` (or direct node
+      execution of scripts/validate-queue.mjs) to verify that the active queue
+      is fully compliant with the JSON schema.
