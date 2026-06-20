@@ -158,3 +158,41 @@ npm run queue:add -- --title "<title>" --type "<type>" --priority "<priority>" -
 npm run mq -- add --title "Implement login page" --type feature --priority high --prompt "Create login page with auth styles." --depends-on "001,002" --mode autopilot --no-confirmation
 ```
 The script will auto-generate the next sequential ID, validate that dependencies exist, format the YAML config correctly, check for self-dependencies, and run a final schema validation before saving.
+
+---
+
+### 7. List Available Templates
+Displays all available project workflow template packs with task counts and stack metadata:
+```bash
+# Human-readable output
+npm run mq -- templates
+
+# JSON format
+npm run mq -- templates --json
+```
+
+### 8. Apply a Template Queue
+Copies a named template's `queue.yaml` to `.agent/queue/queue.yaml`. Blocks overwrite by default; requires `--force` to overwrite. Log files are never overwritten.
+```bash
+# Safe copy (fails if queue.yaml exists)
+npm run mq -- use-template nextjs-app
+
+# Force overwrite (discards current queue tasks)
+npm run mq -- use-template nextjs-app --force
+```
+
+### 9. Export Queue State
+Exports the current queue state to stdout or a file.
+```bash
+# Human-readable text (default)
+npm run mq -- export
+
+# JSON format
+npm run mq -- export --json
+
+# Markdown report
+npm run mq -- export --markdown
+
+# Write to a file
+npm run mq -- export --markdown --output queue-report.md
+```

@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import YAML from 'yaml';
+import { validateQueue } from './lib/queue-utils.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,8 +52,28 @@ const FILES_TO_COPY = [
 ];
 
 function initQueue() {
+  const args = process.argv.slice(2);
+  const force = args.includes('--force');
+  const templateIndex = args.indexOf('--template');
+  let templateName = null;
+  if (templateIndex !== -1 && templateIndex + 1 < args.length) {
+    templateName = args[templateIndex + 1];
+  }
+
+  if (templateName) {
+    const templateDir = path.join(packageRoot, 'templates', templateName);
+    const sourceQueuePath = path.join(templateDir, 'queue.yaml');
+    if (!fs.existsSync(sourceQueuePath)) {
+      console.error(`❌ Error: Template "${templateName}" does not exist.`);
+      process.exit(1);
+    }
+  }
+
   console.log('================================================================================');
   console.log('🚀 INITIALIZING MISSIONQUEUE STRUCTURE');
+  if (templateName) {
+    console.log(`📦 Using Template: ${templateName}`);
+  }
   console.log('================================================================================');
 
   // 1. Create target directories
@@ -69,24 +91,43 @@ function initQueue() {
 
   // 2. Copy starter files
   FILES_TO_COPY.forEach(file => {
-    const sourcePath = path.join(packageRoot, file);
+    let sourcePath = path.join(packageRoot, file);
+    if (file === '.agent/queue/queue.yaml' && templateName) {
+      sourcePath = path.join(packageRoot, 'templates', templateName, 'queue.yaml');
+    }
     const targetPath = path.join(targetRoot, file);
 
-    // Skip if target file already exists
-    if (fs.existsSync(targetPath)) {
-      console.log(`[Skipped] File already exists: ${file}`);
-      return;
+    const isLogFile = file === '.agent/queue/completed.yaml' || file === '.agent/queue/failed.yaml';
+    const exists = fs.existsSync(targetPath);
+
+    if (exists) {
+      if (isLogFile) {
+        console.log(`[Skipped] Completed or failed log file already exists: ${file}`);
+        return;
+      }
+      if (!force) {
+        console.log(`[Skipped] File already exists: ${file} (use --force to overwrite)`);
+        return;
+      }
     }
 
     // Copy from source if source exists and is not target
     if (fs.existsSync(sourcePath)) {
       if (sourcePath === targetPath) {
-        console.log(`[Skipped] File is source itself: ${file}`);
-        return;
+        if (file === '.agent/queue/queue.yaml' && templateName) {
+          // Allow copy if it's the queue.yaml being replaced by a template
+        } else {
+          console.log(`[Skipped] File is source itself: ${file}`);
+          return;
+        }
       }
       try {
         fs.copyFileSync(sourcePath, targetPath);
-        console.log(`[Created] File initialized: ${file}`);
+        if (exists && force) {
+          console.log(`[Overwritten] File initialized: ${file}`);
+        } else {
+          console.log(`[Created] File initialized: ${file}`);
+        }
       } catch (err) {
         console.error(`[Error] Failed to copy file ${file}: ${err.message}`);
       }
@@ -113,6 +154,26 @@ function initQueue() {
   console.log('================================================================================');
   console.log('✅ Initialization complete.');
   console.log('================================================================================');
+
+  // 3. Validation run
+  if (templateName) {
+    try {
+      const targetQueuePath = path.join(targetRoot, '.agent/queue/queue.yaml');
+      const content = fs.readFileSync(targetQueuePath, 'utf8');
+      const parsed = YAML.parse(content);
+      const errors = validateQueue(parsed);
+      if (errors.length > 0) {
+        console.error('❌ Schema Validation Failed for the copied template:');
+        errors.forEach(err => console.error(`  - ${err}`));
+        process.exit(1);
+      } else {
+        console.log('✅ Validation Succeeded: Copied template queue is correct and valid.');
+      }
+    } catch (err) {
+      console.error(`❌ Error validating copied template: ${err.message}`);
+      process.exit(1);
+    }
+  }
 }
 
 initQueue();

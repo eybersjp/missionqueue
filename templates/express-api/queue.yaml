@@ -1,0 +1,54 @@
+version: 1
+active_mode: governed
+current_index: 0
+tasks:
+  - id: "001"
+    title: "Design REST API schema"
+    type: "analysis"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: "Examine project dependencies. Map the requested REST endpoints, HTTP methods, request payloads, and response status codes. Do not write backend code."
+  - id: "002"
+    title: "Implement Express endpoints"
+    type: "api"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["001"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Scaffold Express routing models. Implement core endpoint controllers returning valid JSON payloads. Verify express routing wires correctly with no middleware crashes."
+  - id: "003"
+    title: "Configure input validation middleware"
+    type: "security"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["002"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Setup validation middleware (using Joi, Zod, or custom validators) to check request headers, query parameters, and body payloads. Secure against malformed parameters."
+  - id: "004"
+    title: "Log API telemetry"
+    type: "feature"
+    priority: "medium"
+    status: "pending"
+    mode_override: "autopilot"
+    depends_on: ["003"]
+    validation_required: true
+    human_confirmation_required: false
+    prompt: "Add request/response logging middleware (such as Morgan or Winston) to trace execution timings, routes visited, and HTTP response codes."
+  - id: "005"
+    title: "Perform endpoint integration tests"
+    type: "test"
+    priority: "medium"
+    status: "pending"
+    mode_override: null
+    depends_on: ["004"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Create integration tests (using Supertest with Jest or Mocha) to verify endpoint response statuses, payloads, and validation error messages."

@@ -1,0 +1,44 @@
+version: 1
+active_mode: governed
+current_index: 0
+tasks:
+  - id: "001"
+    title: "Inspect React application architecture"
+    type: "analysis"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: "Scan the Vite/React workspace. Inspect main entry points (main.jsx/tsx), locate routing patterns (like React Router), check bundler plugins, and outline the component folder scheme. Do not modify files."
+  - id: "002"
+    title: "Create responsive navigation layout"
+    type: "ui"
+    priority: "medium"
+    status: "pending"
+    mode_override: "autopilot"
+    depends_on: ["001"]
+    validation_required: true
+    human_confirmation_required: false
+    prompt: "Build responsive navbar and sidebar navigation components. Implement mobile hamburger toggle behavior. Verify no UI styling layout shifts exist."
+  - id: "003"
+    title: "Implement application state store"
+    type: "feature"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["002"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Implement client-side state hooks or stores (Context API, Redux Toolkit, or Zustand) to manage global UI states. Connect the navigation controls to state events."
+  - id: "004"
+    title: "Add component unit tests"
+    type: "test"
+    priority: "medium"
+    status: "pending"
+    mode_override: null
+    depends_on: ["003"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Create unit test files using Vitest / React Testing Library to assert state store actions and navigation render states. Verify all tests pass."

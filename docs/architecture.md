@@ -63,3 +63,16 @@ Guidance files in `.context/` (`system_prompt.md`, `coding_style.md`, `missionqu
 
 ### 7. Documentation & Examples Layer
 User-facing manuals in `docs/` and template queues in `examples/` and `.agent/queue/templates/` that guide setup and workflow configuration.
+
+### 8. Project Template Pack Layer
+Five pre-built project workflow templates in the `templates/` directory covering common web app and API patterns:
+- `nextjs-app/` — Next.js application workflow.
+- `vite-react-app/` — Vite + React SPA workflow.
+- `express-api/` — Express REST API workflow.
+- `fullstack-saas/` — SaaS full-stack workflow with auth and E2E testing.
+- `docs-site/` — Documentation site workflow.
+
+Each template includes a `queue.yaml` (validated against the schema) and a `README.md`. Templates are listed via `mq templates`, applied via `mq use-template`, and validated via `npm run validate:templates`.
+
+### 9. Export Layer
+The export script (`export-queue.mjs`) generates a portable snapshot of the active queue state in human-readable, JSON, or Markdown report format. Exports can be written to a file with `--output <path>`. This layer is read-only and never modifies `queue.yaml` or log files.

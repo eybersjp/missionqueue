@@ -65,3 +65,29 @@ The doctor check runs a complete diagnostic check of your workspace:
 - Performs an audit scan of files for local absolute paths or private environment references.
 
 If any check returns a `[FAIL]`, correct the reported failure (e.g. create missing folders or fix schema syntax errors) and run the doctor again until it outputs `MISSIONQUEUE SYSTEM IS HEALTHY AND READY`.
+
+---
+
+## 6. Issue: Template Overwrite Blocked
+
+If `npm run mq -- use-template <name>` fails with an overwrite error:
+```text
+❌ Error: Active queue config already exists at .agent/queue/queue.yaml.
+Use --force to overwrite. WARNING: This will discard your current queue tasks!
+```
+
+This is expected behavior. To apply the template safely:
+1. **Backup your existing queue:** Either commit your current `queue.yaml` or copy it to a safe location before proceeding.
+2. **Use `--force` to apply the template:** Run `npm run mq -- use-template <name> --force`.
+
+> [!WARNING]
+> The `--force` flag will discard all current task states in your queue. Completed and failed log files in `.agent/queue/completed.yaml` and `.agent/queue/failed.yaml` are **never overwritten**, regardless of the `--force` flag.
+
+---
+
+## 7. Issue: Template Not Found
+
+If `npm run mq -- use-template <name>` reports that the template does not exist:
+1. **Check available templates:** Run `npm run mq -- templates` to list all valid template names.
+2. **Check spelling:** Template names are lowercase with dashes (e.g. `nextjs-app`, `vite-react-app`, `express-api`).
+3. **Run template validation:** Run `npm run validate:templates` to confirm all templates pass compliance checks.

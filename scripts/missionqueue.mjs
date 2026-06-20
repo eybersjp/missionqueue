@@ -17,7 +17,10 @@ const COMMAND_MAP = {
   fail: 'fail-task.mjs',
   reset: 'reset-task.mjs',
   doctor: 'doctor.mjs',
-  history: 'history.mjs'
+  history: 'history.mjs',
+  templates: 'templates.mjs',
+  'use-template': 'use-template.mjs',
+  export: 'export-queue.mjs'
 };
 
 function printHelp() {
@@ -28,6 +31,7 @@ MissionQueue is a product-agnostic, lightweight, dual-mode dev queue CLI.
 
 COMMAND LIST:
   init          Initialize active queue, prompt templates, and system prompt.
+                Can specify --template <name> and override with --force.
   validate      Run queue validation checks on the active queue.
   list          Display all tasks, summary counts, and current progress.
   next          Inspect the next runnable pending task in the queue.
@@ -37,33 +41,36 @@ COMMAND LIST:
   reset         Reset the active queue (set index to 0 and all tasks to pending).
   doctor        Perform a system health check of folders, scripts, and refs.
   history       Inspect historical completed and failed task logs.
+  templates     List all available project-specific workflow templates.
+  use-template  Copy a template queue to .agent/queue/queue.yaml (refuses to
+                overwrite unless --force is specified).
+  export        Export active queue status. Supports --json, --markdown, and --output <path>.
   help          Show this command and argument reference guide.
 
 COMMAND EXAMPLES:
   node scripts/missionqueue.mjs init
-  node scripts/missionqueue.mjs list
+  node scripts/missionqueue.mjs init --template nextjs-app --force
+  node scripts/missionqueue.mjs templates
+  node scripts/missionqueue.mjs use-template nextjs-app --force
+  node scripts/missionqueue.mjs export --markdown
+  node scripts/missionqueue.mjs export --json --output state.json
   node scripts/missionqueue.mjs list --json
-  node scripts/missionqueue.mjs next
-  node scripts/missionqueue.mjs doctor --json
-  node scripts/missionqueue.mjs add --title "Refactor routing" --type refactor --priority medium --prompt "Update Next.js routes" --mode autopilot --depends-on 001,002
 
 NPM USAGE EXAMPLES:
-  npm run mq -- help
-  npm run mq -- list
-  npm run mq -- list --json
-  npm run mq -- next --json
-  npm run mq -- doctor --json
-  npm run mq -- add -- --title "New task" --type feature --priority high --prompt "Implement task details"
+  npm run mq -- templates
+  npm run mq -- use-template nextjs-app
+  npm run mq -- export --markdown
+  npm run mq -- init --template nextjs-app --force
 
-JSON MODE EXAMPLES:
-  By adding the \`--json\` option to commands like \`list\`, \`next\`, \`doctor\`, and \`history\`,
-  MissionQueue outputs machine-readable JSON data with zero human-facing emojis or dividers.
-  This allows coding agents and CI engines to consume output directly.
+JSON & MARKDOWN MODE EXAMPLES:
+  By adding the \`--json\` or \`--markdown\` option to commands, MissionQueue can
+  output machine-readable data or structured markdown reports directly to stdout.
 
-SAFE DEFAULT GUIDANCE:
-  By default, MissionQueue runs in Governed mode. In this mode, tasks require a formal
-  step-by-step implementation plan and human approval before file edits are allowed.
-  We recommend using Governed mode for all tasks involving non-trivial codebase edits.
+⚠️  OVERWRITE & FORCE WARNING:
+  Commands like \`init\` and \`use-template\` refuse to overwrite your active
+  queue configuration file by default. Using the \`--force\` flag overrides this
+  protection and will discard your current queue tasks. The completed and failed
+  historical log files are never overwritten under any circumstances.
 
 ⚠️  AUTOPILOT MODE WARNING:
   Autopilot mode runs tasks automatically, bypassing human confirmation checkpoints.
@@ -74,6 +81,8 @@ SAFE DEFAULT GUIDANCE:
 DOCUMENTATION LINKS:
   * Getting Started: docs/getting-started.md
   * CLI Manual: docs/cli.md
+  * Project Workflow Templates: docs/templates.md
+  * Real-Project Integrations: docs/integrations.md
 ================================================================================`);
 }
 

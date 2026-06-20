@@ -32,9 +32,13 @@ git init
 Copy the `MissionQueue` directories (`.agent/`, `.context/`, `.github/`, `scripts/`, `examples/`, `docs/`, `prompts/`, `package.json`, `package-lock.json`, etc., totaling 77 files) into your project workspace.
 
 ### Alternative: Automated Initialization
-If you are integrating MissionQueue into an existing project, install the package and run the built-in initializer script to safely scaffold the required folders and default configurations without overwriting any of your existing files:
+If you are integrating MissionQueue into an existing project, install the package and run the built-in initializer script to safely scaffold the required folders and default configurations without overwriting any of your existing files. You can also specify a project-specific workflow template during initialization:
 ```bash
-npm run queue:init
+# Initialize with a Next.js template (Recommended for Next.js apps)
+npm run mq -- init --template nextjs-app
+
+# Or initialize with the default starter config
+npm run mq -- init
 ```
 
 ---
@@ -132,6 +136,8 @@ npm run queue:complete -- 002 "Completed automatically."
 
 For more details on the release setup, roadmap, and architecture:
 - [CLI Reference Manual](cli.md)
+- [Project Workflow Templates](templates.md)
+- [Real-Project Integrations](integrations.md)
 - [Changelog](../CHANGELOG.md)
 - [Release Notes](../RELEASE_NOTES.md)
 - [Project Roadmap](../ROADMAP.md)

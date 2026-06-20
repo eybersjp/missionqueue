@@ -32,9 +32,18 @@ This document outlines the planned improvements and future version goals for the
 
 ---
 
-## 📅 Version 1.3 (Integrations & Boilerplates)
-- **Vite/Next.js/Express Integrations:** Starter templates and project-specific examples.
-- **API integrations:** REST endpoints for remote task inspection and CLI interaction.
+## 📅 Version 1.3 (Current Release - Template Packs & Real-Project Integrations)
+- **Project Template Packs:** Native templates for Next.js, Vite/React, Express, Fullstack SaaS, and Docs sites.
+- **Queue Initialization Overrides:** Enhanced `queue:init --template <name>` configurations.
+- **Safe Template Application:** The `queue:use-template` command with strict overwrite safeguards.
+- **Queue State Export:** The `queue:export` command extracting checklists as text, JSON, or Markdown.
+- **Template Audit Validation:** Automated checking of templates for circular references, dependencies, and private strings.
+
+---
+
+## 📅 Version 1.4 (API Integrations & Dashboard Prep)
+- **API integrations:** Local JSON REST endpoints for remote task inspection and pipeline integration.
+- **Deeper IDE Integrations:** Plugins and helpers for common editor environments.
 
 ---
 

@@ -235,6 +235,8 @@ npm run mq -- doctor
 
 - **Guides & Specifications:**
   - [CLI Reference Manual](docs/cli.md)
+  - [Project Workflow Templates](docs/templates.md)
+  - [Real-Project Integrations](docs/integrations.md)
   - [Getting Started Guide](docs/getting-started.md)
   - [System Architecture](docs/architecture.md)
   - [Workflow Lifecycle](docs/workflow.md)

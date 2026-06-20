@@ -51,3 +51,18 @@ When you mark a task complete (`npm run mq -- complete <task_id>`), the script r
 
 ### Should I commit before Autopilot Mode?
 Yes, absolutely. You should always create a clean Git commit before letting an agent run in Autopilot Mode. This ensures that you can easily discard changes (`git reset --hard`) if the agent makes undesirable modifications.
+
+### What are project workflow templates?
+MissionQueue v1.3.0 ships five pre-built workflow template packs for common web project types (Next.js, Vite React, Express API, Fullstack SaaS, and Docs Site). Each template contains a ready-to-use `queue.yaml` with task sequences tailored to that stack. Use `npm run mq -- templates` to list available templates and `npm run mq -- use-template <name>` to apply one.
+
+### Can I apply a template to an existing project that already has a queue?
+Yes, but you need to use the `--force` flag: `npm run mq -- use-template <name> --force`. This will overwrite your current `queue.yaml` with the template. The completed and failed log files are **never** overwritten by any template command. Backup your current queue configuration before using `--force`.
+
+### Can I initialize a new project directly with a template?
+Yes. Pass the `--template <name>` flag to `init`: `npm run mq -- init --template nextjs-app`. This scaffolds the full MissionQueue directory structure and copies the specified template's `queue.yaml` instead of the default blank starter queue.
+
+### What is `mq export` used for?
+`mq export` generates a portable snapshot of your current queue state. It supports human-readable text (default), `--json` for CI/CD pipelines and scripting, and `--markdown` for shareable status reports. You can write the output to a file using `--output <path>`. The export is read-only and never modifies your queue files.
+
+### How do I validate all template packs?
+Run `npm run validate:templates` or `npm run validate` (which includes template validation). This checks that every template in the `templates/` directory has a `README.md`, a schema-valid `queue.yaml`, and no private references.

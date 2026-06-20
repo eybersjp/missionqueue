@@ -1,0 +1,44 @@
+version: 1
+active_mode: governed
+current_index: 0
+tasks:
+  - id: "001"
+    title: "Analyze Next.js project layout"
+    type: "analysis"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: "Inspect the existing Next.js directory. Identify the router architecture (App Router vs Pages Router), check for Tailwind CSS or CSS Modules configurations, and locate the root layout and page templates. Do not edit any files."
+  - id: "002"
+    title: "Wire root page routing"
+    type: "feature"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["001"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Create root page layouts and establish standard routing folders. Implement base layout grids and configure initial landing page entry points. Validate that compilation succeeds with no Next.js build errors."
+  - id: "003"
+    title: "Style component UI libraries"
+    type: "ui"
+    priority: "medium"
+    status: "pending"
+    mode_override: "autopilot"
+    depends_on: ["002"]
+    validation_required: true
+    human_confirmation_required: false
+    prompt: "Style basic buttons, input components, and container layouts using the project's styling pattern. Ensure components are responsive and align with accessibility requirements."
+  - id: "004"
+    title: "Audit production compilation build"
+    type: "test"
+    priority: "medium"
+    status: "pending"
+    mode_override: null
+    depends_on: ["003"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Execute a production Next.js build and verify that there are no compilation warnings, TypeScript type errors, or linting failures. Fix any issues found in compile logs."

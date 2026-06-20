@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - Unreleased
+
+### Added
+- Project template packs for common web app workflows.
+- `queue:templates` command.
+- `queue:use-template` command.
+- `queue:export` command.
+- Template validation script.
+- Template documentation.
+
+### Improved
+- `queue:init` can initialize from a selected template.
+- Central CLI help includes template and export commands.
+- Validation now covers project templates.
+- Beginner onboarding for real project use.
+
 ## [1.2.0] - 2026-06-20
 
 ### Added

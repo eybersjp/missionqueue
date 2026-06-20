@@ -87,3 +87,32 @@ To track progress and view task results, developers and agents can run the follo
   Prints the active task checklist, current index, execution mode, completion percentage, and alerts you if any pending task is currently `Blocked` by incomplete dependencies.
 - **Inspect Historical Worklog (`npm run mq -- history`):**
   Reads the logs in `completed.yaml` and `failed.yaml` to summarize completed tasks (including notes, timestamps, and git changes) and failed tasks (with error reasons and recovery steps).
+
+---
+
+## Starting a New Project with a Template
+
+For new projects, use a project workflow template to skip manual queue authoring:
+
+```bash
+# List available template packs
+npm run mq -- templates
+
+# Initialize with a Next.js template
+npm run mq -- init --template nextjs-app
+
+# Or apply a template to an existing MissionQueue setup
+npm run mq -- use-template nextjs-app
+```
+
+The template provides a ready-to-execute task list tailored to the project type. After applying, validate the queue to confirm it loaded correctly:
+
+```bash
+npm run validate
+```
+
+Then check the next task and start the first execution loop:
+
+```bash
+npm run mq -- next
+```

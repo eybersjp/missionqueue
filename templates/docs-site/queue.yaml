@@ -1,0 +1,44 @@
+version: 1
+active_mode: governed
+current_index: 0
+tasks:
+  - id: "001"
+    title: "Audit document folder structures"
+    type: "analysis"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: "Scan the docs folder. Match current manual guides, check navigation link structures, and identify Markdown frontmatter rules. Do not edit markdown files."
+  - id: "002"
+    title: "Create markdown reference manuals"
+    type: "documentation"
+    priority: "medium"
+    status: "pending"
+    mode_override: "autopilot"
+    depends_on: ["001"]
+    validation_required: false
+    human_confirmation_required: false
+    prompt: "Scaffold Markdown reference guides and documentation templates detailing installation and setup rules."
+  - id: "003"
+    title: "Configure navigation sidebar links"
+    type: "ui"
+    priority: "medium"
+    status: "pending"
+    mode_override: null
+    depends_on: ["002"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Setup sidebar routing menus or navigation layouts. Map document frontmatter keys to sidebar ordering schemes. Validate rendering is correct."
+  - id: "004"
+    title: "Audit site broken links"
+    type: "test"
+    priority: "low"
+    status: "pending"
+    mode_override: null
+    depends_on: ["003"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Run link-checker validation checks to verify all internal documentation and external site references resolve successfully. Fix any broken links."

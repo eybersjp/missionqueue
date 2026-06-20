@@ -1,0 +1,54 @@
+version: 1
+active_mode: governed
+current_index: 0
+tasks:
+  - id: "001"
+    title: "Inspect fullstack SaaS models"
+    type: "analysis"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: []
+    validation_required: false
+    human_confirmation_required: true
+    prompt: "Scan fullstack client and server architectures. Outline user authentication flows, session handling patterns, and database schema relationships. Do not modify files."
+  - id: "002"
+    title: "Draft database migrations"
+    type: "database"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["001"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Write database migrations (SQL files or ORM models like Prisma, Sequelize, Mongoose) mapping users, sessions, and transaction items. Run database validation tests."
+  - id: "003"
+    title: "Integrate user authentication flows"
+    type: "security"
+    priority: "high"
+    status: "pending"
+    mode_override: null
+    depends_on: ["002"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Integrate sign-up, login, and token-based session handlers (JWT or HTTP-only cookies). Secure API endpoints with auth checks."
+  - id: "004"
+    title: "Style SaaS landing layout"
+    type: "ui"
+    priority: "low"
+    status: "pending"
+    mode_override: "autopilot"
+    depends_on: ["003"]
+    validation_required: true
+    human_confirmation_required: false
+    prompt: "Style the main SaaS landing page layout grids, feature lists, pricing blocks, and footer items. Connect login button triggers."
+  - id: "005"
+    title: "Run end-to-end user tests"
+    type: "test"
+    priority: "medium"
+    status: "pending"
+    mode_override: null
+    depends_on: ["004"]
+    validation_required: true
+    human_confirmation_required: true
+    prompt: "Perform complete integration tests (using Playwright or Cypress) to assert landing layouts, sign-up forms, and auth routing flows work."
