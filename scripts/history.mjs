@@ -6,9 +6,7 @@ import {
 } from './lib/queue-utils.mjs';
 
 function showHistory() {
-  console.log('================================================================================');
-  console.log('📜 MISSIONQUEUE HISTORICAL WORKLOG');
-  console.log('================================================================================');
+  const isJson = process.argv.includes('--json');
 
   let completedTasks = [];
   let failedTasks = [];
@@ -21,7 +19,9 @@ function showHistory() {
         completedTasks = data.completed_tasks;
       }
     } catch (err) {
-      console.warn(`⚠️ Warning: Failed to parse completed task logs: ${err.message}`);
+      if (!isJson) {
+        console.warn(`⚠️ Warning: Failed to parse completed task logs: ${err.message}`);
+      }
     }
   }
 
@@ -33,9 +33,32 @@ function showHistory() {
         failedTasks = data.failed_tasks;
       }
     } catch (err) {
-      console.warn(`⚠️ Warning: Failed to parse failed task logs: ${err.message}`);
+      if (!isJson) {
+        console.warn(`⚠️ Warning: Failed to parse failed task logs: ${err.message}`);
+      }
     }
   }
+
+  if (isJson) {
+    const latestComp = completedTasks.length > 0 ? completedTasks[completedTasks.length - 1] : null;
+    const latestFail = failedTasks.length > 0 ? failedTasks[failedTasks.length - 1] : null;
+    const output = {
+      summary: {
+        completed_count: completedTasks.length,
+        failed_count: failedTasks.length
+      },
+      completed_tasks: completedTasks,
+      failed_tasks: failedTasks,
+      latest_completion: latestComp,
+      latest_failure: latestFail
+    };
+    console.log(JSON.stringify(output, null, 2));
+    return;
+  }
+
+  console.log('================================================================================');
+  console.log('📜 MISSIONQUEUE HISTORICAL WORKLOG');
+  console.log('================================================================================');
 
   console.log(`Summary:`);
   console.log(`  - Completed Tasks: ${completedTasks.length}`);

@@ -25,3 +25,6 @@ jobs:
 
       - name: Run Validation Suite
         run: npm run validate
+
+      - name: Run Self-Tests
+        run: npm run test:self

@@ -23,11 +23,18 @@ This document outlines the planned improvements and future version goals for the
 
 ---
 
-## 📅 Version 1.2 (Integrations & Schema Hardening)
+## 📅 Version 1.2 (Current Release - Interactive CLI & Stronger Validation)
+- **Interactive CLI Wrapper:** Central `missionqueue` CLI entrypoint supporting standard routing.
+- **Stronger Validation checks:** Depth-first cycle detection, self-dependencies, duplicate dependencies, and index bounds checks.
+- **Git Diff summary logging:** Lightweight changed files and diff count tracking on task completion.
+- **Self-Test diagnostic suite:** Non-mutating unit tests for active validators and arg parsing.
+- **Machine-readable output:** Pure JSON output modes (`--json`) for automation.
+
+---
+
+## 📅 Version 1.3 (Integrations & Boilerplates)
 - **Vite/Next.js/Express Integrations:** Starter templates and project-specific examples.
-- **Stronger Schema Audits:** Auto-detect cyclic dependencies and invalid task overrides.
-- **Interactive CLI wrapper:** Standard `npx missionqueue` script interface.
-- **Git Diff Parsing:** Auto-extract files changed for completed task log items.
+- **API integrations:** REST endpoints for remote task inspection and CLI interaction.
 
 ---
 

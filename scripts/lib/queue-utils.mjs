@@ -71,6 +71,62 @@ export function saveQueue(queueData) {
  * Validates queue structure.
  * Returns an array of error messages. Empty array means validation passed.
  */
+/**
+ * Detects circular dependencies in the tasks array and returns the cycle path if found.
+ */
+export function detectCycles(tasks) {
+  if (!Array.isArray(tasks)) return null;
+  const adj = {};
+  for (const t of tasks) {
+    if (t && t.id !== undefined && t.id !== null) {
+      adj[String(t.id)] = Array.isArray(t.depends_on) ? t.depends_on.map(String) : [];
+    }
+  }
+
+  const state = {}; // id -> 0: unvisited, 1: visiting, 2: visited
+  const pathStack = [];
+
+  function dfs(u) {
+    state[u] = 1;
+    pathStack.push(u);
+
+    const neighbors = adj[u] || [];
+    for (const v of neighbors) {
+      if (state[v] === 1) {
+        const cycleIdx = pathStack.indexOf(v);
+        if (cycleIdx !== -1) {
+          const cyclePath = pathStack.slice(cycleIdx);
+          cyclePath.push(v);
+          return cyclePath;
+        }
+        return [v, u, v];
+      } else if (!state[v]) {
+        const cycle = dfs(v);
+        if (cycle) return cycle;
+      }
+    }
+
+    pathStack.pop();
+    state[u] = 2;
+    return null;
+  }
+
+  for (const t of tasks) {
+    if (t && t.id !== undefined && t.id !== null) {
+      const u = String(t.id);
+      if (!state[u]) {
+        const cycle = dfs(u);
+        if (cycle) return cycle;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Validates queue structure.
+ * Returns an array of error messages. Empty array means validation passed.
+ */
 export function validateQueue(doc) {
   const errors = [];
 
@@ -95,8 +151,17 @@ export function validateQueue(doc) {
   // 3. Validate current_index
   if (doc.current_index === undefined) {
     errors.push("Missing 'current_index' field.");
-  } else if (typeof doc.current_index !== 'number' || doc.current_index < 0) {
+  } else if (typeof doc.current_index !== 'number' || doc.current_index < 0 || !Number.isInteger(doc.current_index)) {
     errors.push(`Invalid current_index: ${doc.current_index}. Must be a non-negative integer.`);
+  } else if (doc.tasks && Array.isArray(doc.tasks)) {
+    const numTasks = doc.tasks.length;
+    if (numTasks === 0) {
+      if (doc.current_index !== 0) {
+        errors.push(`Invalid current_index: ${doc.current_index}. Queue has no tasks, so current_index must be 0.`);
+      }
+    } else if (doc.current_index >= numTasks) {
+      errors.push(`Invalid current_index: ${doc.current_index}. Must be within task bounds (0 to ${numTasks - 1}).`);
+    }
   }
 
   // 4. Validate tasks list
@@ -114,7 +179,7 @@ export function validateQueue(doc) {
         errors.push(`Task at index ${idx} is not a valid object.`);
         return;
       }
-      if (task.id) {
+      if (task.id !== undefined && task.id !== null) {
         const idStr = String(task.id);
         if (taskIds.has(idStr)) {
           errors.push(`Duplicate task ID found: "${idStr}".`);
@@ -129,7 +194,7 @@ export function validateQueue(doc) {
     // Validate tasks fields
     doc.tasks.forEach((task, idx) => {
       if (!task || typeof task !== 'object') return;
-      const label = task.id ? `Task "${task.id}"` : `Task at index ${idx}`;
+      const label = task.id !== undefined && task.id !== null ? `Task "${task.id}"` : `Task at index ${idx}`;
 
       const requiredFields = [
         'title',
@@ -172,10 +237,34 @@ export function validateQueue(doc) {
         if (!Array.isArray(task.depends_on)) {
           errors.push(`${label} depends_on must be an array.`);
         } else {
+          const depSet = new Set();
           task.depends_on.forEach(depId => {
             const depIdStr = String(depId);
+            
+            // Check self-dependency
+            if (task.id !== undefined && task.id !== null && depIdStr === String(task.id)) {
+              errors.push(`${label} depends on itself.`);
+            }
+
+            // Check duplicate dependency
+            if (depSet.has(depIdStr)) {
+              errors.push(`${label} contains duplicate dependency ID "${depIdStr}".`);
+            }
+            depSet.add(depIdStr);
+
+            // Check existence
             if (!taskIds.has(depIdStr)) {
               errors.push(`${label} depends on non-existent task ID "${depIdStr}".`);
+            } else {
+              // Check failed or skipped tasks
+              const depTask = taskMap.get(depIdStr);
+              if (depTask) {
+                if (depTask.status === 'failed') {
+                  errors.push(`${label} depends on failed task "${depIdStr}".`);
+                } else if (depTask.status === 'skipped') {
+                  errors.push(`${label} depends on skipped task "${depIdStr}".`);
+                }
+              }
             }
           });
         }
@@ -193,6 +282,12 @@ export function validateQueue(doc) {
         errors.push(`${label} prompt must be a string.`);
       }
     });
+
+    // Check circular dependencies
+    const cycle = detectCycles(doc.tasks);
+    if (cycle) {
+      errors.push(`Circular dependency detected: ${cycle.join(' -> ')}`);
+    }
   }
 
   return errors;

@@ -136,7 +136,11 @@ npm run queue:reset -- <task_id>
 ### 6. Add Task Dynamically
 Appends a new task to `queue.yaml` with automatic validation of all parameters:
 ```bash
-npm run queue:add -- --title "<title>" --type "<type>" --priority "<priority>" --prompt "<prompt>" [--mode-override "<mode>"] [--depends-on "<comma_separated_ids>"]
+# Recommended CLI usage
+npm run mq -- add --title "<title>" --type "<type>" --priority "<priority>" --prompt "<prompt>" [--mode "<mode>"] [--depends-on "<comma_separated_ids>"] [--no-validation] [--no-confirmation]
+
+# Script usage
+npm run queue:add -- --title "<title>" --type "<type>" --priority "<priority>" --prompt "<prompt>" [--mode "<mode>"] [--depends-on "<comma_separated_ids>"] [--no-validation] [--no-confirmation]
 ```
 
 #### Arguments
@@ -144,11 +148,13 @@ npm run queue:add -- --title "<title>" --type "<type>" --priority "<priority>" -
 - `--type`: Category type (must be one of: `analysis`, `feature`, `bug-fix`, `documentation`, `refactor`, `test`, `database`, `api`, `ui`, `setup`, `security`, `release`) (Required).
 - `--priority`: Task urgency (must be one of: `critical`, `high`, `medium`, `low`) (Required).
 - `--prompt`: The detailed instructions for the coding agent (Required).
-- `--mode-override`: Execution override (optional, can be `governed` or `autopilot`).
+- `--mode`: Execution override (optional, can be `governed` or `autopilot`). Maps to `mode_override`.
 - `--depends-on`: Comma-separated list of existing task IDs that this task depends on (optional).
+- `--no-validation`: Disable active validation checks on task addition by setting `validation_required` to `false` (optional).
+- `--no-confirmation`: Disable human confirmation gates for this task by setting `human_confirmation_required` to `false` (optional). Prints a safety warning in human mode.
 
 #### Example
 ```bash
-npm run queue:add -- --title "Implement login page" --type feature --priority high --prompt "Create login page with auth styles." --depends-on "001,002"
+npm run mq -- add --title "Implement login page" --type feature --priority high --prompt "Create login page with auth styles." --depends-on "001,002" --mode autopilot --no-confirmation
 ```
-The script will auto-generate the next sequential ID, validate that dependencies exist, format the YAML config correctly, and run a final schema validation before saving.
+The script will auto-generate the next sequential ID, validate that dependencies exist, format the YAML config correctly, check for self-dependencies, and run a final schema validation before saving.

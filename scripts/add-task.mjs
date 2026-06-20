@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'url';
+import path from 'path';
 import {
   loadQueue,
   saveQueue,
@@ -8,7 +10,7 @@ import {
   getEffectiveMode
 } from './lib/queue-utils.mjs';
 
-function parseArgs(args) {
+export function parseArgs(args) {
   const parsed = {};
   for (let i = 0; i < args.length; i++) {
     if (args[i].startsWith('--')) {
@@ -33,8 +35,10 @@ function addTask() {
   const type = options.type;
   const priority = options.priority;
   const prompt = options.prompt;
-  const modeOverride = options.modeOverride === undefined ? null : options.modeOverride;
-  const dependsOnRaw = options.dependsOn;
+
+  // --mode option (maps to modeOverride)
+  const modeVal = options.mode !== undefined ? options.mode : options.modeOverride;
+  const modeOverride = modeVal === undefined ? null : modeVal;
 
   // 1. Load queue
   let queueData;
@@ -61,18 +65,35 @@ function addTask() {
     errors.push(`Priority must be one of: ${VALID_PRIORITIES.join(', ')} (--priority).`);
   }
   if (modeOverride !== null && !VALID_MODES.includes(modeOverride)) {
-    errors.push(`Mode override must be one of: ${VALID_MODES.join(', ')} (--mode-override).`);
+    errors.push(`Mode override must be one of: ${VALID_MODES.join(', ')} (--mode).`);
   }
+
+  // Auto-generate next task ID to check self-dependency
+  let nextIdVal = 1;
+  (queueData.tasks || []).forEach(t => {
+    const numericId = parseInt(t.id, 10);
+    if (!isNaN(numericId) && numericId >= nextIdVal) {
+      nextIdVal = numericId + 1;
+    }
+  });
+  const nextId = String(nextIdVal).padStart(3, '0');
 
   // Parse and validate dependencies
   let dependsOn = [];
-  const existingIds = new Set(queueData.tasks.map(t => String(t.id)));
+  const existingIds = new Set((queueData.tasks || []).map(t => String(t.id)));
+  const dependsOnRaw = options.dependsOn !== undefined ? options.dependsOn : options.dependsOnRaw;
 
   if (dependsOnRaw && typeof dependsOnRaw === 'string') {
     dependsOn = dependsOnRaw.split(',').map(s => s.trim()).filter(Boolean);
     dependsOn.forEach(depId => {
+      if (!/^\d+$/.test(depId)) {
+        errors.push(`Invalid task ID format: "${depId}". Task IDs must be numeric strings.`);
+      }
       if (!existingIds.has(depId)) {
         errors.push(`Dependency task ID "${depId}" does not exist in the queue.`);
+      }
+      if (depId === nextId) {
+        errors.push(`Task cannot depend on itself (self-dependency: "${depId}").`);
       }
     });
   }
@@ -83,19 +104,19 @@ function addTask() {
     process.exit(1);
   }
 
-  // 3. Auto-generate next task ID
-  let nextIdVal = 1;
-  queueData.tasks.forEach(t => {
-    const numericId = parseInt(t.id, 10);
-    if (!isNaN(numericId) && numericId >= nextIdVal) {
-      nextIdVal = numericId + 1;
-    }
-  });
-  const nextId = String(nextIdVal).padStart(3, '0');
-
-  // Determine confirmation requirement based on effective mode
+  // Determine configuration settings
   const effectiveMode = modeOverride || queueData.active_mode;
-  const confirmationRequired = effectiveMode === 'governed';
+  const validationRequired = options.noValidation === true ? false : true;
+  
+  let confirmationRequired = effectiveMode === 'governed';
+  if (options.noConfirmation === true) {
+    confirmationRequired = false;
+  }
+
+  // Print safety warning in human mode if --no-confirmation is set
+  if (options.noConfirmation === true) {
+    console.warn('\n⚠️  SAFETY WARNING: Task added with --no-confirmation. This bypasses human confirmation gates for this task!\n');
+  }
 
   // 4. Construct new task
   const newTask = {
@@ -106,12 +127,15 @@ function addTask() {
     status: 'pending',
     mode_override: modeOverride,
     depends_on: dependsOn,
-    validation_required: true,
+    validation_required: validationRequired,
     human_confirmation_required: confirmationRequired,
     prompt: prompt.trim()
   };
 
   // 5. Append and validate against queue schemas
+  if (!queueData.tasks) {
+    queueData.tasks = [];
+  }
   queueData.tasks.push(newTask);
 
   const schemaErrors = validateQueue(queueData);
@@ -147,4 +171,7 @@ function addTask() {
   console.log('================================================================================');
 }
 
-addTask();
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMain) {
+  addTask();
+}

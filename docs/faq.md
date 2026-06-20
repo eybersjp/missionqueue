@@ -35,10 +35,19 @@ No. Native desktop applications are out of scope for Version 1.0. The framework'
 Version 1.0 is designed to run within a single repository context. Support for cross-repository orchestration is planned for Version 2.0.
 
 ### What happens when validation fails?
-If queue validation fails (e.g. schema invalid, syntax error, or cyclic dependency), the runner scripts will output descriptive errors. You can use the repair prompt (`prompts/validation-fixer.md`) to guide the AI agent in resolving the validation errors.
+If queue validation fails (e.g. schema invalid, syntax error, or cyclic dependency), the runner scripts will output descriptive errors. For circular dependencies, it prints the exact cycle path (e.g. `Circular dependency detected: 001 -> 002 -> 003 -> 001`). You can use the repair prompt (`prompts/validation-fixer.md`) to guide the AI agent in resolving the validation errors.
 
 ### Can I edit queue.yaml manually?
-Yes. `queue.yaml` is a plain text YAML file. Developers can add, remove, or modify tasks and priorities directly using any text editor. After editing manually, run `npm run validate` to verify the configuration syntax is still valid.
+Yes. `queue.yaml` is a plain text YAML file. Developers can add, remove, or modify tasks and priorities directly using any text editor. After editing manually, run `npm run mq -- validate` to verify the configuration syntax is still valid.
+
+### What is the new `mq` CLI wrapper?
+MissionQueue v1.2.0 introduces the `missionqueue` CLI (aliased to `mq` in package scripts). Instead of running individual scripts under `scripts/`, you can use `npm run mq -- <command>` to run commands like `list`, `next`, `doctor`, `add`, and `complete` from a single entrypoint.
+
+### Does JSON mode support automated pipelines?
+Yes. Passing the `--json` flag to `list`, `next`, `doctor`, and `history` outputs pure, valid JSON with no emojis, lines, or decorative dashes, making it suitable for script ingestion, CI/CD runners, and automated agents.
+
+### How does Git change logging work?
+When you mark a task complete (`npm run mq -- complete <task_id>`), the script runs `git status --porcelain` in the background to log the list of changed files and counts of added, modified, deleted, and renamed files into `.agent/queue/completed.yaml`. This happens automatically and silently without disrupting task completion if Git is not installed.
 
 ### Should I commit before Autopilot Mode?
 Yes, absolutely. You should always create a clean Git commit before letting an agent run in Autopilot Mode. This ensures that you can easily discard changes (`git reset --hard`) if the agent makes undesirable modifications.

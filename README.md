@@ -182,6 +182,19 @@ See details of the first pending task:
 npm run queue:next
 ```
 
+### 4. Using the Central CLI
+MissionQueue v1.2.0 features a central CLI helper script (`mq`):
+```bash
+# Get help
+npm run mq -- help
+
+# List checklist
+npm run mq -- list
+
+# Diagnostic health check
+npm run mq -- doctor
+```
+
 ---
 
 ## Running Your First Task
@@ -221,6 +234,7 @@ npm run queue:next
 ## References & Documentation
 
 - **Guides & Specifications:**
+  - [CLI Reference Manual](docs/cli.md)
   - [Getting Started Guide](docs/getting-started.md)
   - [System Architecture](docs/architecture.md)
   - [Workflow Lifecycle](docs/workflow.md)

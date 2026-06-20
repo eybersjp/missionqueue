@@ -3,9 +3,13 @@ import path from 'path';
 import { loadQueue, validateQueue, QUEUE_PATH } from './lib/queue-utils.mjs';
 
 function runDoctor() {
-  console.log('================================================================================');
-  console.log('🏥 MISSIONQUEUE HEALTH DIAGNOSTIC REPORT (DOCTOR)');
-  console.log('================================================================================');
+  const isJson = process.argv.includes('--json');
+
+  if (!isJson) {
+    console.log('================================================================================');
+    console.log('🏥 MISSIONQUEUE HEALTH DIAGNOSTIC REPORT (DOCTOR)');
+    console.log('================================================================================');
+  }
 
   let criticalFailure = false;
   const passes = [];
@@ -173,6 +177,45 @@ function runDoctor() {
   });
   if (!foundPrivateRef) {
     pass('No obvious private reference or local path references detected.');
+  }
+
+  // Build recommended actions list
+  const recommended_actions = [];
+  if (failures.length > 0) {
+    failures.forEach(f => {
+      if (f.includes('Folder') || f.includes('required folder')) {
+        recommended_actions.push('Restore the missing directory structure or run init.');
+      } else if (f.includes('package.json')) {
+        recommended_actions.push('Fix metadata, type: module, or missing scripts in package.json.');
+      } else if (f.includes('Active queue')) {
+        recommended_actions.push('Initialize or fix validation errors in .agent/queue/queue.yaml.');
+      }
+    });
+  }
+  if (warnings.length > 0) {
+    warnings.forEach(w => {
+      if (w.includes('.gitignore')) {
+        recommended_actions.push('Ensure node_modules and sensitive files are ignored in .gitignore.');
+      } else if (w.includes('private reference') || w.includes('Absolute local')) {
+        recommended_actions.push('Clean private references or local path references from repository files.');
+      } else if (w.includes('0 tasks')) {
+        recommended_actions.push('Add tasks to the active queue using npm run queue:add.');
+      }
+    });
+  }
+  const uniqueActions = [...new Set(recommended_actions)];
+  const status = failures.length > 0 ? 'fail' : (warnings.length > 0 ? 'warn' : 'pass');
+
+  if (isJson) {
+    const report = {
+      status,
+      checks: passes,
+      warnings,
+      failures,
+      recommended_actions: uniqueActions
+    };
+    console.log(JSON.stringify(report, null, 2));
+    process.exit(criticalFailure ? 1 : 0);
   }
 
   // Print results

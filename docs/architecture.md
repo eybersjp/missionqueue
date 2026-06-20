@@ -9,8 +9,8 @@ This document outlines the design layers of the MissionQueue framework and illus
 ```mermaid
 flowchart TD
   User[User] --> Queue[queue.yaml]
-  Queue --> Validate[npm run validate]
-  Validate --> Next[npm run queue:next]
+  Queue --> Validate[npm run mq -- validate]
+  Validate --> Next[npm run mq -- next]
   Next --> Mode{Effective Mode}
   Mode --> Governed[Governed Mode]
   Mode --> Autopilot[Autopilot Mode]
@@ -19,8 +19,8 @@ flowchart TD
   Autopilot --> Safety[Safety Checks]
   Safety --> Implement
   Implement --> ProjectValidation[Project Validation]
-  ProjectValidation --> Complete[npm run queue:complete]
-  ProjectValidation --> Fail[npm run queue:fail]
+  ProjectValidation --> Complete[npm run mq -- complete]
+  ProjectValidation --> Fail[npm run mq -- fail]
 ```
 
 ---
@@ -39,11 +39,14 @@ Enforces syntactic correctness and structural rules.
 - `queue.schema.json` defines constraints for tasks, priorities, types, overrides, and statuses.
 - `validate-queue.mjs`, `validate-all-yaml.mjs`, and `validate-examples.mjs` evaluate active configurations, template files, and examples against the schema.
 
-### 3. State-Management Scripts
-Node.js utilities that read and update the queue:
+### 3. Central CLI & State-Management Scripts
+Standard command wrapper and Node.js utilities that read and update the queue:
+- `missionqueue.mjs` (CLI Entrypoint) acts as the central router forwarding requests to underlying scripts.
 - `next-task.mjs` reads the active task.
-- `complete-task.mjs` and `fail-task.mjs` transition statuses and write completion notes or error summaries.
+- `complete-task.mjs` (runs git status porcelains) and `fail-task.mjs` transition statuses and write logs.
 - `reset-task.mjs` reverts task states back to `pending`.
+- `add-task.mjs` appends new tasks with strict dependency checks.
+- `doctor.mjs` audits system structure and scans for private/local references.
 
 ### 4. Workflow Contract Layer
 Operational steps defined inside `.agent/workflows/` that tell coding agents how to behave during runs:

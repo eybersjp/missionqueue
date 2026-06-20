@@ -95,6 +95,10 @@ To find out what task is next in the active queue:
 
 ### PowerShell or Bash
 ```bash
+# Using the central CLI helper (Recommended)
+npm run mq -- next
+
+# Or using the individual npm script
 npm run queue:next
 ```
 
@@ -127,6 +131,7 @@ npm run queue:complete -- 002 "Completed automatically."
 ## Release Documentation & Guides
 
 For more details on the release setup, roadmap, and architecture:
+- [CLI Reference Manual](cli.md)
 - [Changelog](../CHANGELOG.md)
 - [Release Notes](../RELEASE_NOTES.md)
 - [Project Roadmap](../ROADMAP.md)
